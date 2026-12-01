@@ -2719,7 +2719,9 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     lobby: {
       enter: ['[ไฟนีออนสว่างทั่วล็อบบี้ เสียงฝนสาดหลังคาสังกะสี]', '[โคมไฟบนเคาน์เตอร์เปิดอยู่ กระดิ่งวางรอ แต่ไม่มีใครอยู่หลังเคาน์เตอร์]'],
       // [x, y] in art pixels, what it says, an optional sound or act, and the close-up it brings up (js/closeups-lobby-*.js)
+      front: ['[ผลักประตูไม้บานคู่เข้าไป บานพับร้องเอี๊ยด ลมเย็นในล็อบบี้ปะทะหน้า]'],
       spots: [
+        { x: 120, y: 64, label: 'เปิดประตูโรงแรม', act: 'front' },
         { x: 76, y: 150, look: 'newspaper', lines: ['[หนังสือพิมพ์เก่าวางทิ้งบนเคาน์เตอร์ กระดาษเหลืองกรอบ]', '[หัวกระดาษลงวันที่ พฤศจิกายน 2528]'] },
         { x: 54, y: 150, look: 'keys', lines: ['[ช่องกุญแจหลังเคาน์เตอร์เรียงตามเลขห้อง]', '[ทุกช่องมีกุญแจห้อยอยู่ ยกเว้นช่อง 404]'] },
         { x: 47, y: 195, look: 'shrine', lines: ['[หิ้งเจ้าที่แบบจีน ธูปมอดเป็นขี้เถ้านานแล้ว แต่ไฟแดงหน้าหิ้งยังติดอยู่]'] },
@@ -3794,7 +3796,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   const Y = { curb: 62, facade: 70, facadeBack: 73, north: 217 };
   const X = { west: 40, east: 200, doorL: 108, doorR: 132 };
   const H_WALL = G + 32, H_FACADE = G + 44, H_ROOF = 46;
-  const PILLARS = [[85, 135], [155, 135], [85, 185], [155, 185]];
+  const PILLARS = [];                // the four pillars are gone (the owner, 2026-12-01): the lobby is one open room
   const STAIRS = { x0: 172, x1: 200, y0: 186, y1: 217, steps: 10 };
   const LIFT = { x: 155, y: 209, gateY: 200, door: 203 };
 
@@ -3852,13 +3854,11 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
 
   // where the furniture stands: [stack, x, y, z, rot]
   function layout() {
-    const a = 1.25, L = [], put = function (n, x, y, z, rot) { L.push([n, x, y, z === undefined ? G : z, rot || 0]); };
+    const L = [], put = function (n, x, y, z, rot) { L.push([n, x, y, z === undefined ? G : z, rot || 0]); };
     put('counter', 68, 156); put('paper', 76, 155.5, G + 11, 0.2); put('desklamp', 56, 157, G + 11); put('bell', 66, 154, G + 11); put('keyrack', 41, 166, G + 13); put('shrine', 41.5, 195, G + 16);
     put('phone', 197.5, 144, G, Math.PI); put('mirror', 120, 215.5, G, -Math.PI / 2); put('grandclock', 93, 156, G, -Math.PI / 2); put('portrait', 40.5, 150, G + 16, 0); put('notice', 62, 216.5, G + 13, -Math.PI / 2);
     put('roomdoor', 40.5, 178, G, 0); put('roomdoor', 40.5, 207, G, 0); put('gate', 105, 68.5, G, 0); put('gate', 135, 68.5, G, 0);
     put('sofa', 156, 165); put('table', 156, 153); put('plant', 98, 77); put('plant', 142, 77);
-    put('door', X.doorL + 5.5 * Math.cos(a), Y.facade + 1.5 + 5.5 * Math.sin(a), G, a);
-    put('door', X.doorR + 5.5 * Math.cos(Math.PI - a), Y.facade + 1.5 + 5.5 * Math.sin(Math.PI - a), G, Math.PI - a);
     put('car', 50, 26, G - 1); put('pole', 222, 10, G - 1); put('rail', 171.5, 201.5, G + 6);
     put('stairgate', 186, 194.5, stairHeight(194.5), Math.PI / 2);
     return L;
@@ -3896,8 +3896,15 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   function dynamic(ctx, add) {
     if (!signHidden(ctx)) { add(neonOn(ctx.t) ? 'signLit' : 'signOff', SIGN.x, SIGN.y, G + 26, -Math.PI / 2, 1); add('lintel', 120, 71.5, G + 24, 0, 1); }
     RAIN.forEach(function (d) { const f = (d.z + ctx.t * d.v) % 60; add('rain', d.x - 0.2 * f, d.y, 60 - f, 0, 0.5); });
+    doors(add, ctx.flags.frontOpen ? 1.25 : 0);
     add(ctx.flags.liftOpen ? 'liftdoor1open' : inCar(ctx.pos) ? 'liftdoor1low' : 'liftdoor1', LIFT.x, LIFT.door, G, -Math.PI / 2, 1);      // shut on Chan, it is cut low so he is seen
   }
+  // the double wooden doors at the front: shut until Chan pushes them open (E), then swung in
+  function doors(add, a) {
+    add('door', X.doorL + 5.5 * Math.cos(a), Y.facade + 1.5 + 5.5 * Math.sin(a), G, a, 1);
+    add('door', X.doorR + 5.5 * Math.cos(Math.PI - a), Y.facade + 1.5 + 5.5 * Math.sin(Math.PI - a), G, Math.PI - a, 1);
+  }
+  const FRONT_SHUT = [X.doorL, Y.facade, X.doorR, Y.facadeBack];
   function inCar(p) { return U.inRect(p.x, p.y, CAR); }
   // the lift (decisions 34-35): E at the door calls it and it opens; Chan walks in, and for as
   // long as he stands in it the game shows the car through his eyes (js/ui-lift.js), through the ride too
@@ -3910,16 +3917,17 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   global.SceneLobby = {
     id: 'lobby', camYaw: Math.PI / 2, world: WORLD, roof: H_ROOF, cell: cell, top: top, side: side, roofed: roofed,
     models: function () { return ModelsLobby.all(); },
-    layout: layout, solids: function (f) { return f && f.liftOpen ? SOLIDS : SOLIDS.concat([DOOR_SHUT]); }, blockers: coneBlockers, lamps: lamps, dynamic: dynamic,
+    layout: layout, solids: function (f) { f = f || {}; return SOLIDS.concat(f.liftOpen ? [] : [DOOR_SHUT], f.frontOpen ? [] : [FRONT_SHUT]); }, blockers: coneBlockers, lamps: lamps, dynamic: dynamic,
     spawns: { street: { x: 120, y: 24, yaw: Math.PI / 2 }, lift: { x: LIFT.x, y: 192, yaw: Math.PI / 2 } },
     inside: function (pos) { return pos.y > Y.facade + 1; },
     stamp: function (ctx) { return ctx.inside ? Act1Text.stamp.lobby : Act1Text.stamp.street; },
     mix: function (ctx) { return { rain: ctx.inside ? 0.09 : 0.16, rainLP: ctx.inside ? 900 : 7000, buzz: Math.max(U.clamp(1 - Math.hypot(ctx.pos.x - SIGN.x, ctx.pos.y - 68) / 70, 0, 1) * 0.02, ctx.inside ? 0.012 : 0), hum: 0, air: ctx.inside ? 0.06 : 0 }; },
     stepSound: function (ctx) { return ctx.inside ? 'step' : 'splash'; },
     lightning: function () { return true; },
-    spots: function (ctx) { return Act1Text.lobby.spots.filter(function (s) { return s.act !== 'lift' || !ctx.flags.liftOpen; }); },
+    spots: function (ctx) { const f = ctx.flags; return Act1Text.lobby.spots.filter(function (s) { return !(s.act === 'lift' && f.liftOpen) && !(s.act === 'front' && f.frontOpen); }); },
     acts: {
       // in at the door, and the car's panel comes up (decision 31): only 4 works (decision 7)
+      front: function (ctx) { ctx.api.sfx('creak'); ctx.api.setFlag('frontOpen', true); ctx.api.say(Act1Text.lobby.front); },
       lift: function (ctx) { ctx.api.sfx('button'); ctx.api.sfx('ding', 0.6); ctx.api.setFlag('liftOpen', true); ctx.api.say(Act1Text.lift.open); },
     },
     pressFloor: function (ctx, n) {
@@ -5092,9 +5100,9 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
   // ---------------------------------------------------------------- the one state
   const state = {
     started: false, ended: false, t: 0, playT: 0, scene: SceneLobby.id, sceneT: 0, data: {},
-    flags: { sawKham: false, deskSearched: false, exitSealed: false, door404Open: false, liftOpen: false }, seen: new Set(),
+    flags: { sawKham: false, deskSearched: false, exitSealed: false, door404Open: false, liftOpen: false, frontOpen: false }, seen: new Set(),
     pos: { x: 120, y: 24 }, aim: { x: 0, y: 1 }, yaw: Math.PI / 2, yawTarget: Math.PI / 2, look: { x: 120, y: 30 }, rig: Rig.createWalker(Chars.chan.rig),
-    mode: 'flash', flashOn: true, zippoLit: false, zippoNext: 0, pagerUp: false, pagerOpenAt: 0, cylHeld: false, moving: false,
+    mode: 'flash', flashOn: false, zippoLit: false, zippoNext: 0, pagerUp: false, pagerOpenAt: 0, cylHeld: false, moving: false,
     keys: new Set(), mouse: null, stick: null, uses: { E: 0, Tab: 0, move: 0, fire: 0 }, gun: Gun.create(), liftPanel: false, ride: null, closeup: null, closeupIdle: 0, subs: [], subStart: 0,
     lightningAt: Tn.lightning.first, flash: 0, thunderAt: -1, stepAcc: 0, pagerBeeped: false, fade: { phase: 'none', t: 0, alpha: 0 }, shakeUntil: 0, zoom: null,
   };
