@@ -2557,7 +2557,7 @@
     phayon: { drift: 8, touch: 5, appear: 1.8, sink: 40, hover: 4, bob: 1.5, bobHz: 0.55,       // drift < move.walk: Chan can get away
       fall: 1.6, down: 6, rise: 1.4, grace: 2.5,                                                // a plain round: sinks slowly, lies, gets up
       radius: 2.4, flow: 0.25, grid: 4, hit: 3.4, growl: { every: 3, spread: 5, hear: 140 } },
-    gun: { rounds: 6, box: 4, range: 130, cooldown: 0.45, flash: 0.09, aimHeight: 10 },   // aimHeight: the mouse aims at a body there (1 m up), not at the floor behind it
+    gun: { rounds: 6, box: 4, load: 0.45, range: 130, cooldown: 0.45, flash: 0.09, aimHeight: 10 },   // load: seconds to thumb one round into the open cylinder   // aimHeight: the mouse aims at a body there (1 m up), not at the floor behind it
     seal: { near: 10, endDelay: 6.5 },
     rigScale: 0.5,                  // the characters are built at 1 px = 5 cm, half a world unit
   });
@@ -2597,7 +2597,7 @@
       'corpse', '#6a5e4a', 'corpseD', '#4a4034', 'bamboo', '#8a7a4a', 'bambooD', '#5a4a2a', 'saisin', '#a01c1c', 'talisman', '#d8c060', 'talismanInk', '#7a2010',
       'plaid', '#7a2a2a', 'plaid2', '#2a3a5a', 'rag', '#5a5446', 'rag2', '#4a4a52', 'blood', '#3a0e0e', 'coffinNail', '#8a8a86',
       'uniform', '#3a4232', 'uniformD', '#2a3024', 'khamSkin', '#6e6c5c', 'greyHair', '#8a8a86', 'sewn', '#8a1010',
-      'plaidK', '#8a3430', 'plaidKD', '#2e2422', 'slacks', '#4a3628', 'slacksD', '#33241a', 'lampShade', '#e0b060 0.35', 'lampBase', '#d8c8a8', 'jasmine', '#ece6d0'],
+      'plaidK', '#8a3430', 'plaidKD', '#2e2422', 'slacks', '#4a3628', 'slacksD', '#33241a', 'lampShade', '#6a5a3a', 'lampBase', '#d8c8a8', 'jasmine', '#ece6d0', 'crate', '#4a5030', 'crateD', '#2e3220', 'crateTop', '#5a6038'],
   ];
   function palette() {
     const P = new Art.Palette();
@@ -2650,15 +2650,15 @@
     return false;
   }
   // what stops light and sight: cells as tall as a wall (furniture does not)
-  function opaque(scene, x, y) { return scene.cell(Math.floor(x), Math.floor(y)).h > scene.world.ground + 12; }
+  function opaque(scene, x, y) { const c = scene.cell(Math.floor(x), Math.floor(y)); return !!c.opaque || c.h > scene.world.ground + 12; }
   // the flashlight's beam is stopped by blockers [x, y, radius, height], not by the height map: one on every wall
   // cell that faces open floor, every `step` units
   function wallBlockers(scene, step) {
     const W = scene.world, G = W.ground, B = [];
     const floorAt = function (x, y) { const c = scene.cell(x, y); return c.h >= G - 1 && c.h <= G + 2; };
     for (let y = 0; y < W.h; y += step) for (let x = 0; x < W.w; x += step) {
-      const c = scene.cell(x, y); if (c.h <= G + 12) continue;
-      if (floorAt(x + step, y) || floorAt(x - step, y) || floorAt(x, y + step) || floorAt(x, y - step)) B.push([x + 0.5, y + 0.5, step * 0.75, c.h]);
+      const c = scene.cell(x, y); if (c.h <= G + 12 && !c.opaque) continue;
+      if (floorAt(x + step, y) || floorAt(x - step, y) || floorAt(x, y + step) || floorAt(x, y - step)) B.push([x + 0.5, y + 0.5, step * 0.75, c.opaque ? Math.max(c.h, G + 30) : c.h]);
     }
     return B;
   }

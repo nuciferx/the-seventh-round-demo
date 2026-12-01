@@ -97,6 +97,12 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
 .fsbtn { position: absolute; z-index: 4; top: 1cqw; right: 1cqw; font-family: var(--f-mono); font-size: clamp(11px, 1.4cqw, 16px); background: rgba(7, 8, 10, .55); color: var(--ash); border: 1px solid var(--ash-dim); padding: .2em .6em; cursor: pointer; opacity: .6; }
 .fsbtn:hover { opacity: 1; }
 .stage.is-touch .fsbtn { display: none; }
+.bag { position: absolute; z-index: 3; left: 2cqw; top: 6cqw; min-width: 30cqw; padding: 1.2cqw 1.6cqw; background: linear-gradient(#3a2618, #24170e); border: .4cqw solid #1a1008; box-shadow: 0 0 0 .2cqw #6b4a2a inset, 0 1cqw 3cqw rgba(0, 0, 0, .7); color: var(--paper); font-size: clamp(11px, 1.6cqw, 19px); pointer-events: none; }
+.bag[hidden] { display: none; }
+.bag p { margin: .3cqw 0; display: flex; justify-content: space-between; gap: 2cqw; }
+.bag b { font-weight: 400; color: var(--amber-hi); font-family: var(--f-mono); }
+.bag .bagt { color: #c8a878; font-family: var(--f-mono); letter-spacing: .1em; border-bottom: 1px solid #6b4a2a; padding-bottom: .4cqw; }
+.bag .bagn { color: var(--ash-dim); font-size: .8em; margin-top: .8cqw; }
 .rotate { display: none; }
 @media (pointer: coarse) and (orientation: portrait) { .rotate { display: grid; position: fixed; inset: 0; z-index: 10; place-content: center; padding: 8vw; text-align: center; background: #050506; color: var(--paper); font-size: 18px; line-height: 1.6; } }
 @media (pointer: coarse) { .keys, .credit { display: none; } body { padding-block: 8px; } .stage { width: min(100%, calc((100svh - 16px) * 16 / 9)); } }
@@ -111,6 +117,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     <p class="sub" id="sub" aria-live="polite"></p>
     <div class="hint" id="hint"></div>
     <div class="pager" id="pager" hidden><div class="lcd" id="lcd"></div></div>
+    <div class="bag" id="bag" hidden></div>
     <canvas class="cyl" id="cyl" width="40" height="40" hidden></canvas>
     <div class="pov" id="liftPov" hidden aria-label="ในลิฟต์: แผงปุ่มทางขวา ประตูข้างหน้า"><canvas id="povCanvas" width="320" height="180"></canvas></div>
     <div class="lride closeup" id="closeUp" hidden aria-label="ภาพระยะใกล้ของสิ่งที่ชาญดู"><canvas id="closeCanvas" width="240" height="150"></canvas></div>
@@ -143,7 +150,8 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     <li><kbd>คลิก</kbd>ยิง</li>
     <li><kbd>F</kbd>เปิด-ปิดไฟฉาย</li>
     <li><kbd>Q</kbd>สลับไฟฉาย ↔ Zippo</li>
-    <li><kbd>R</kbd>ค้าง ดูกระสุนในโม่</li>
+    <li><kbd>R</kbd>ค้าง เปิดโม่ บรรจุกระสุน</li>
+    <li><kbd>I</kbd>กระเป๋า</li>
     <li><kbd>E</kbd>ตรวจดู</li>
     <li><kbd>Tab</kbd>ยกเพจเจอร์</li>
     <li><kbd>Z</kbd><kbd>C</kbd>หมุนกล้อง</li>
@@ -2683,7 +2691,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     phayon: { drift: 8, touch: 5, appear: 1.8, sink: 40, hover: 4, bob: 1.5, bobHz: 0.55,       // drift < move.walk: Chan can get away
       fall: 1.6, down: 6, rise: 1.4, grace: 2.5,                                                // a plain round: sinks slowly, lies, gets up
       radius: 2.4, flow: 0.25, grid: 4, hit: 3.4, growl: { every: 3, spread: 5, hear: 140 } },
-    gun: { rounds: 6, box: 4, range: 130, cooldown: 0.45, flash: 0.09, aimHeight: 10 },   // aimHeight: the mouse aims at a body there (1 m up), not at the floor behind it
+    gun: { rounds: 6, box: 4, load: 0.45, range: 130, cooldown: 0.45, flash: 0.09, aimHeight: 10 },   // load: seconds to thumb one round into the open cylinder   // aimHeight: the mouse aims at a body there (1 m up), not at the floor behind it
     seal: { near: 10, endDelay: 6.5 },
     rigScale: 0.5,                  // the characters are built at 1 px = 5 cm, half a world unit
   });
@@ -2698,6 +2706,8 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   global.Act1Text = {
     stamp: { street: '22:55 น. · หน้าโรงแรมศรีสุวรรณ', lobby: '22:57 น. · ล็อบบี้ชั้น 1', lift: '22:59 น. · ลิฟต์', hall: '23:00 น. · ชั้น 4', room: '23:10 น. · ห้อง 404', sealed: '23:15 น. · ห้อง 404' },
     pager: '404 - นายพลคำ\nจบงานก่อนเที่ยงคืน',
+    // Chan's bag (I)
+    bag: { title: 'กระเป๋าของชาญ', gun: 'ปืนลูกโม่ .38', inCyl: 'นัดในโม่', spare: 'กระสุน .38 สำรอง', rounds: 'นัด', zippo: 'ไฟแช็ก Zippo', lit: 'จุดอยู่', torch: 'ไฟฉายเก่า', on: 'เปิด', off: 'ปิด', note: 'R ค้าง = เปิดโม่บรรจุกระสุน · I = ปิดกระเป๋า' },
     // before the game: how Chan came by the job and where he has to go (the owner, 2026-12-01). Lines come one by one;
     // { pager } is the pager's screen. It says nothing of what he will find: the twist stays upstairs.
     intro: {
@@ -2715,13 +2725,16 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     },
     rounds: ['[ทองเหลือง 6 นัดเต็มโม่]', 'ชาญ: "หกนัด... สองนัดที่หัว หนึ่งนัดที่อก... ที่เหลือไว้เผื่อหมาเฝ้าบ้าน"'],
     zippo: ['[แสง Zippo กระทบตราหน่วยรบพิเศษจางๆ บนตัวถังไฟแช็ก]'],
-    hint: { pager: 'ยกเพจเจอร์', look: 'ตรวจดู', walk: 'เดิน · Shift วิ่ง · เมาส์เล็ง', fire: 'ยิง', panel: 'เลือกชั้น · Esc หรือคลิกประตู = ออก' },
+    hint: { pager: 'ยกเพจเจอร์', look: 'ตรวจดู', walk: 'เดิน · Shift วิ่ง · เมาส์เล็ง', fire: 'ยิง', reload: 'ค้าง บรรจุกระสุนจากกระเป๋า', panel: 'เลือกชั้น · Esc หรือคลิกประตู = ออก' },
     lobby: {
       enter: ['[ไฟนีออนสว่างทั่วล็อบบี้ เสียงฝนสาดหลังคาสังกะสี]', '[โคมไฟบนเคาน์เตอร์เปิดอยู่ กระดิ่งวางรอ แต่ไม่มีใครอยู่หลังเคาน์เตอร์]'],
       // [x, y] in art pixels, what it says, an optional sound or act, and the close-up it brings up (js/closeups-lobby-*.js)
+      ammo: ['[ลิ้นชักใต้เคาน์เตอร์แง้มอยู่ ข้างในมีกล่องกระสุน .38 ของยามกะดึก หกนัด]', 'ชาญ: "ยามที่นี่พกปืนด้วยเหรอ... เอาไปก่อน"'],
+      ammoEmpty: ['[ลิ้นชักว่างแล้ว เหลือแต่ใบเสร็จเก่า]'],
       front: ['[ผลักประตูไม้บานคู่เข้าไป บานพับร้องเอี๊ยด ลมเย็นในล็อบบี้ปะทะหน้า]'],
       spots: [
         { x: 120, y: 64, label: 'เปิดประตูโรงแรม', act: 'front' },
+        { x: 66, y: 149, label: 'เปิดลิ้นชักเคาน์เตอร์', act: 'ammo' },
         { x: 76, y: 150, look: 'newspaper', lines: ['[หนังสือพิมพ์เก่าวางทิ้งบนเคาน์เตอร์ กระดาษเหลืองกรอบ]', '[หัวกระดาษลงวันที่ พฤศจิกายน 2528]'] },
         { x: 54, y: 150, look: 'keys', lines: ['[ช่องกุญแจหลังเคาน์เตอร์เรียงตามเลขห้อง]', '[ทุกช่องมีกุญแจห้อยอยู่ ยกเว้นช่อง 404]'] },
         { x: 47, y: 195, look: 'shrine', lines: ['[หิ้งเจ้าที่แบบจีน ธูปมอดเป็นขี้เถ้านานแล้ว แต่ไฟแดงหน้าหิ้งยังติดอยู่]'] },
@@ -2776,10 +2789,11 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
         { x: 226, y: 112, lines: ['[เตียงปูผ้าเรียบตึง ไม่มีรอยใครนอน]'] },
         { x: 224, y: 140, label: 'ค้นโต๊ะนายพล', act: 'table' },
         { x: 188, y: 88, label: 'เปิดลิ้นชัก', act: 'ammo' },
+        { x: 52, y: 140, label: 'งัดลังไม้ทหาร', act: 'crate' },
         { x: 140, y: 172, lines: ['[ระเบียงแคบ ฝนสาดเข้ามา ป้ายนีออนของโรงแรมกะพริบอยู่ใต้ราว]'] },
       ],
       kham: ['[นายพลคำนั่งพิงเก้าอี้หวายข้างเตียง ในชุดอยู่บ้าน ปากถูกเย็บปิดด้วยสายสิญจน์แดงคล้ำ]', 'ชาญ: "...ช้าไปก้าวเดียว"', 'ชาญ: "...ไม่ชอบมาพากลแล้ว ถอย"'],
-      khamAfter: ['[ศพในเสื้อเชิ้ตลายสก็อตตัวเก่า ตาขาวขุ่นเหลือกค้าง ด้ายสายสิญจน์เย็บปากแน่น]', '[โคมข้างเตียงยังเปิดอยู่ ธูปในกระถางยังไม่มอด]'],
+      khamAfter: ['[ศพในเสื้อเชิ้ตลายสก็อตตัวเก่า ตาขาวขุ่นเหลือกค้าง ด้ายสายสิญจน์เย็บปากแน่น]', '[โคมข้างเตียงดับ ธูปในกระถางมอดเป็นขี้เถ้า]'],
       wake: ['[ตะกรุดทองแดงที่ข้อมือซ้ายสั่นเตือน]', '[ไฟในห้องหรี่ลง ลมเย็นพัดผ่านต้นคอ]'],
       came: ['[ฝาโอ่งแตกดังมาจากทางประตู]', '[ชายเสื้อขาวเปื้อนดินลอยขึ้นมาจากความมืด เท้าไม่แตะพื้น]'],
       down: ['[มันหงายหลัง ค่อยๆ ร่วงลงกองกับพื้น]', 'ชาญ: "ล้มแล้ว... แต่ตะกั่วเปล่าฆ่ามันไม่ได้หรอก"'],
@@ -2791,7 +2805,9 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     },
     gun: {
       empty: ['[นกสับลงบนปลอกเปล่า โม่หมดแล้ว]'],
-      box: ['[ในลิ้นชักมีกล่องกระสุน .38 เหลืออยู่สี่นัด ชาญเติมเข้าโม่]'],
+      crate: ['[ลังไม้ทหารสีเขียวมุมห้องนั่งเล่น พ่นตัวเลขเลือนๆ ข้างใน: กระสุน .38 สองกล่อง สิบสองนัด]', 'ชาญ: "นายพลเก็บไว้เยอะจริง... ดีแล้ว"'],
+      crateEmpty: ['[ลังไม้ว่างเปล่า มีแต่ฟางรองกล่อง]'],
+      box: ['[ในลิ้นชักมีกล่องกระสุน .38 เหลืออยู่สี่นัด ชาญเก็บใส่กระเป๋า]'],
       boxEmpty: ['[ลิ้นชักว่างเปล่า]'],
     },
     end: { eyebrow: 'จบเดโมองก์ 1', note: 'การจารกระสุน สายสิญจน์ และปริศนากระจกอยู่ในรอบถัดไป' },
@@ -2832,7 +2848,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
       'corpse', '#6a5e4a', 'corpseD', '#4a4034', 'bamboo', '#8a7a4a', 'bambooD', '#5a4a2a', 'saisin', '#a01c1c', 'talisman', '#d8c060', 'talismanInk', '#7a2010',
       'plaid', '#7a2a2a', 'plaid2', '#2a3a5a', 'rag', '#5a5446', 'rag2', '#4a4a52', 'blood', '#3a0e0e', 'coffinNail', '#8a8a86',
       'uniform', '#3a4232', 'uniformD', '#2a3024', 'khamSkin', '#6e6c5c', 'greyHair', '#8a8a86', 'sewn', '#8a1010',
-      'plaidK', '#8a3430', 'plaidKD', '#2e2422', 'slacks', '#4a3628', 'slacksD', '#33241a', 'lampShade', '#e0b060 0.35', 'lampBase', '#d8c8a8', 'jasmine', '#ece6d0'],
+      'plaidK', '#8a3430', 'plaidKD', '#2e2422', 'slacks', '#4a3628', 'slacksD', '#33241a', 'lampShade', '#6a5a3a', 'lampBase', '#d8c8a8', 'jasmine', '#ece6d0', 'crate', '#4a5030', 'crateD', '#2e3220', 'crateTop', '#5a6038'],
   ];
   function palette() {
     const P = new Art.Palette();
@@ -2885,15 +2901,15 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     return false;
   }
   // what stops light and sight: cells as tall as a wall (furniture does not)
-  function opaque(scene, x, y) { return scene.cell(Math.floor(x), Math.floor(y)).h > scene.world.ground + 12; }
+  function opaque(scene, x, y) { const c = scene.cell(Math.floor(x), Math.floor(y)); return !!c.opaque || c.h > scene.world.ground + 12; }
   // the flashlight's beam is stopped by blockers [x, y, radius, height], not by the height map: one on every wall
   // cell that faces open floor, every `step` units
   function wallBlockers(scene, step) {
     const W = scene.world, G = W.ground, B = [];
     const floorAt = function (x, y) { const c = scene.cell(x, y); return c.h >= G - 1 && c.h <= G + 2; };
     for (let y = 0; y < W.h; y += step) for (let x = 0; x < W.w; x += step) {
-      const c = scene.cell(x, y); if (c.h <= G + 12) continue;
-      if (floorAt(x + step, y) || floorAt(x - step, y) || floorAt(x, y + step) || floorAt(x, y - step)) B.push([x + 0.5, y + 0.5, step * 0.75, c.h]);
+      const c = scene.cell(x, y); if (c.h <= G + 12 && !c.opaque) continue;
+      if (floorAt(x + step, y) || floorAt(x - step, y) || floorAt(x, y + step) || floorAt(x, y - step)) B.push([x + 0.5, y + 0.5, step * 0.75, c.opaque ? Math.max(c.h, G + 30) : c.h]);
     }
     return B;
   }
@@ -3101,6 +3117,12 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
         if (z < 6) return r < 0.5 ? 'brass' : null;
         return r < 1.4 + (10 - z) * 0.35 && r > 0.6 + (10 - z) * 0.35 ? 'lampShade' : null;
       }, { noSelf: true }),
+      // the general's ammunition crate: olive wood, rope handles, a stencilled number
+      box('ammocrate', 10, 6, 5, function (x, y, z) {
+        if (z === 4) return Math.abs(x) < 4.6 && Math.abs(y) < 2.6 ? 'crateTop' : 'crateD';
+        if (Math.abs(y) > 2.4 && z === 2 && Math.abs(x) < 2.5) return (Math.floor(x) & 1) ? 'bookPage' : 'crateD';
+        return Math.abs(x) > 4.4 ? 'crateD' : 'crate';
+      }),
       // a jasmine garland laid by the incense, its red tassel hanging
       box('garland', 4, 4, 1, function (x, y) { const r = Math.hypot(x, y); return r > 1.1 && r < 1.9 ? (x > 1.2 && Math.abs(y) < 0.5 ? 'saisin' : 'jasmine') : null; }, { noSelf: true, noShadow: true }),
       box('handmirror', 3, 2, 1, function (x) { return Math.abs(x) < 0.8 ? 'mirrorS' : 'brass'; }, { noSelf: true }),
@@ -3728,10 +3750,11 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
 <script>
 // gun.js: Chan's .38 revolver (GDD decision 21): six rounds, no reload but the box in the general's desk. A plain
 // round knocks a corpse over; where the bullet goes is the scene's business (scene.shot). Works on state.gun.
+// Spare rounds go in Chan's bag (the owner, 2026-12-01): held open (R), the cylinder is loaded from it one round at a time.
 (function (global) {
   'use strict';
   const T = Tuning.gun, TX = Act1Text.gun;
-  function create() { return { rounds: T.rounds, boxTaken: false, coolUntil: 0, flashUntil: 0 }; }
+  function create() { return { rounds: T.rounds, spare: 0, loadAcc: 0, boxTaken: false, coolUntil: 0, flashUntil: 0 }; }
   // returns true when a round left the barrel
   function fire(s, ctx, scene) {
     const g = s.gun;
@@ -3747,13 +3770,25 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   function takeBox(s, ctx) {
     const g = s.gun;
     if (g.boxTaken) return ctx.api.say(TX.boxEmpty);
-    g.boxTaken = true; g.rounds = Math.min(T.rounds, g.rounds + T.box); ctx.api.sfx('tick'); ctx.api.say(TX.box);
+    g.boxTaken = true; g.spare += T.box; ctx.api.sfx('tick'); ctx.api.say(TX.box);
+  }
+  // rounds found lying about: into the bag, once (key: the flag that remembers it); lines, then the empty one
+  function pickUp(s, ctx, key, n, lines, empty) {
+    if (s.flags[key]) return ctx.api.say(empty);
+    ctx.api.setFlag(key, true); s.gun.spare += n; ctx.api.sfx('tick'); ctx.api.say(lines);
+  }
+  // the cylinder held open: a round from the bag every T.load seconds until it is full or the bag is empty
+  function reload(s, dt, sfx) {
+    const g = s.gun;
+    if (!s.cylHeld || g.spare <= 0 || g.rounds >= T.rounds) { g.loadAcc = 0; return; }
+    g.loadAcc += dt; if (g.loadAcc < T.load) return;
+    g.loadAcc = 0; g.spare--; g.rounds++; sfx('tick');
   }
   // the muzzle flash
   function lamps(s, G) {
     return s.t < s.gun.flashUntil ? [[s.pos.x + s.aim.x * 6, s.pos.y + s.aim.y * 6, G + 12, 60, 5, 4, 2.2, 1, 0.6]] : [];
   }
-  global.Gun = { create: create, fire: fire, takeBox: takeBox, lamps: lamps };
+  global.Gun = { create: create, fire: fire, takeBox: takeBox, pickUp: pickUp, reload: reload, lamps: lamps };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -3927,6 +3962,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     spots: function (ctx) { const f = ctx.flags; return Act1Text.lobby.spots.filter(function (s) { return !(s.act === 'lift' && f.liftOpen) && !(s.act === 'front' && f.frontOpen); }); },
     acts: {
       // in at the door, and the car's panel comes up (decision 31): only 4 works (decision 7)
+      ammo: function (ctx) { const T = Act1Text.lobby; ctx.api.pickUp('ammoLobby', 6, T.ammo, T.ammoEmpty); },
       front: function (ctx) { ctx.api.sfx('creak'); ctx.api.setFlag('frontOpen', true); ctx.api.say(Act1Text.lobby.front); },
       lift: function (ctx) { ctx.api.sfx('button'); ctx.api.sfx('ding', 0.6); ctx.api.setFlag('liftOpen', true); ctx.api.say(Act1Text.lift.open); },
     },
@@ -3954,7 +3990,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   'use strict';
   const U = Util, Tn = Tuning, TX = Act1Text.room, TH = Act1Text.hall;
   const WORLD = { w: 264, h: 200, ground: 2, tile: 32 };
-  const G = WORLD.ground, H_WALL = G + 30, H_SILL = G + 9;
+  const G = WORLD.ground, H_WALL = G + 30, H_SILL = G + 9, H_LOW = G + 10;
   const R = {
     hall: [20, 14, 200, 38], lift: [6, 18, 20, 34], door: [134, 38, 146, 42],
     foyer: [120, 42, 160, 72], foyerDoor: [134, 72, 146, 76], living: [30, 76, 170, 154],
@@ -3976,9 +4012,13 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     if (U.inRect(x, y, R.winLiving) || U.inRect(x, y, R.winBed)) return 'sill';
     return y >= R.balcony[3] ? 'void' : 'wall';
   }
+  // a wall between one room and the next (the hall and the suite, the suite's rooms, the rooms and the balcony):
+  // low, so the camera sees over it (the owner, 2026-12-01); it still stops Chan, sight and the light's beam
+  function inner(x, y) { return x >= 30 && x < 250 && y >= 38 && y < 158; }
   function cell(x, y) {
     if (x < 0 || y < 0 || x >= WORLD.w || y >= WORLD.h) return { h: 0, k: 'void' };
     const k = kind(x, y);
+    if (k === 'wall' && inner(x, y)) return { h: H_LOW, k: k, opaque: true };
     return { h: k === 'wall' ? H_WALL : k === 'sill' ? H_SILL : k === 'void' ? 0 : G, k: k };
   }
   function carpet(x, y) {
@@ -4009,7 +4049,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
     [50, 80, 110, 165, 190].forEach(function (x) { put('roomdoor', x, 14.4, G, Math.PI / 2); });
     put('hallbulb', 100, 26, G + 28); put('incense', 150, 35.5); put('liftdoor4', 19, 26, G, 0);
     put('lowtable', 100, 116); put('armchair', 82, 110, G, 0.3); put('armchair', 120, 124, G, 2.8); put('armchair', 98, 136, G, -1.4);
-    put('tub', 52, 50); put('candle', 84, 62);
+    put('tub', 52, 50); put('candle', 84, 62); put('ammocrate', 46, 146, G, 0.2);
     JARS_OPEN.forEach(function (j) { put('jar_open', j[0], j[1]); put('jarlid', j[2], j[3], G, 0.6); });
     put('curtain', 206, 44.5, G, Math.PI / 2); put('candle', 222, 66);
     put('kham', KHAM.x, KHAM.y, G, KHAM.rot, Tn.rigScale);
@@ -4023,7 +4063,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   function around(x, y, r) { return [x - r, y - r, x + r, y + r]; }
   function solids(flags) {
     const S = [[4, 16, 21, 36], [93, 112, 107, 120], around(82, 110, 4.5), around(120, 124, 4.5), around(98, 136, 4.5), [41, 44, 63, 56],
-      [194, 42, 218, 47], around(KHAM.x, KHAM.y, 5.5), [226, 134, 238, 142], [227, 92, 250, 108], [244, 78, 250, 90], [175, 80, 183, 96], [30, 182, 250, 184]];
+      [194, 42, 218, 47], around(KHAM.x, KHAM.y, 5.5), [226, 134, 238, 142], [227, 92, 250, 108], [244, 78, 250, 90], [175, 80, 183, 96], [30, 182, 250, 184], [40, 142, 52, 150]];
     JARS_OPEN.forEach(function (j) { S.push(around(j[0], j[1], 5.5)); });
     Phayon.HOMES.forEach(function (h) { if (h.jar) S.push(around(h.jar.x, h.jar.y, 5.5)); });
     if (!flags.door404Open || flags.exitSealed) S.push(R.door);
@@ -4056,8 +4096,6 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
       [SIGN.x, SIGN.y, G + 8, 95, 0.3 * on, 1.5 * on, 0.65 * on, 1, 0.9],  // the hotel's neon under the balcony
       [150, 35.5, G + 5, 8, 0.6, 0.2, 0.05, 1, 0.3],                        // the incense's ember
       [24, 26, G + 36, 16, 0.4, 0.34, 0.24, 1, 0.3],                        // the lamp over the lift's dial, left on
-      [238, 141, G + 14, 46, 1.5, 1.05, 0.55, 0, 0.35],                    // the bedside lamp by his chair
-      [227, 141, G + 10, 8, 0.6, 0.2, 0.05, 1, 0.3],                        // the incense's ember
     ]);
   }
   const RAIN = Array.from({ length: 140 }, function (_, i) { return { x: 26 + U.hash(i + 400) * 230, y: 160 + U.hash(i * 2.7 + 9) * 38, z: U.hash(i * 5.3) * 50, v: 80 + U.hash(i * 1.3) * 40 }; });
@@ -4116,6 +4154,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
       open404: function (ctx) { ctx.api.setFlag('door404Open', true); ctx.api.sfx('creak'); ctx.api.say(TH.open); },
       // searching the general's desk calls the hun phayon up (js/phayon.js)
       ammo: function (ctx) { ctx.api.takeBox(); ctx.api.setFlag('deskSearched', true); },
+      crate: function (ctx) { ctx.api.pickUp('ammoCrate', 12, TX.crate, TX.crateEmpty); },
       table: function (ctx) { ctx.api.say(TX.table); ctx.api.setFlag('deskSearched', true); },
     },
     figures: function (ctx) { return Phayon.figures(ctx); },
@@ -4305,7 +4344,7 @@ body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
   const STICK_RADIUS = 48;
   // [code, label, class]. The pad: fire, look/use, torch, the cylinder (held). The bar: the rest.
   const PAD = [['Space', 'ยิง', 'b-fire'], ['KeyE', 'ตรวจ', 'b-use'], ['KeyF', 'ไฟฉาย', 'b-torch'], ['KeyR', 'โม่', 'b-cyl']];
-  const BAR = [['KeyZ', '⟲', ''], ['KeyC', '⟳', ''], ['Tab', 'เพจ', ''], ['KeyQ', 'Zippo', '']];
+  const BAR = [['KeyZ', '⟲', ''], ['KeyC', '⟳', ''], ['Tab', 'เพจ', ''], ['KeyQ', 'Zippo', ''], ['KeyI', 'กระเป๋า', '']];
   function isTouch() { return window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window; }
   function capture(e, id) { try { e.setPointerCapture(id); } catch (err) { /* a pointer the browser no longer tracks */ } }
   function el(tag, cls, parent) { const e = document.createElement(tag); e.className = cls; if (parent) parent.appendChild(e); return e; }
@@ -4950,7 +4989,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
 (function (global) {
   'use strict';
   const Tn = Tuning, TX = Act1Text;
-  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'btnFull', 'intro', 'introStamp', 'introLines', 'introGoal', 'btnGo', 'closeUp', 'closeCanvas'];
+  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'btnFull', 'bag', 'intro', 'introStamp', 'introLines', 'introGoal', 'btnGo', 'closeUp', 'closeCanvas'];
   function find() { const ui = {}; IDS.forEach(function (id) { ui[id] = document.getElementById(id); }); return ui; }
   function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
 
@@ -4972,6 +5011,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     if (s.ended || !s.started) return '';
     if (s.pagerBeeped && s.uses.Tab < 1) return '<b>Tab</b>' + TX.hint.pager;
     if (s.liftPanel) return '<b>1-4</b>' + TX.hint.panel;
+    if (s.gun.spare > 0 && s.gun.rounds < Tn.gun.rounds && !s.cylHeld) return '<b>R</b>' + TX.hint.reload;
     if (s.flags.deskSearched && s.uses.fire < 1) return '<b>คลิก</b>' + TX.hint.fire;
     if (spot && (s.uses.E < Tn.use.hintLimit || spot.label)) return '<b>E</b>' + (spot.label || TX.hint.look);
     if (s.uses.move < 30 && s.t > 1) return '<b>WASD</b>' + TX.hint.walk;
@@ -4983,6 +5023,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     ui.stage.classList.toggle('has-spot', !!spot); ui.stage.classList.toggle('can-fire', !!canFire);
     const h = hintHTML(s, spot); if (ui.hint.innerHTML !== h) ui.hint.innerHTML = h;
     ui.pager.hidden = !s.pagerUp;
+    ui.bag.hidden = !s.bagUp || s.ended; if (!ui.bag.hidden) bag(ui, s);
     if (s.pagerUp) setText(ui.lcd, Array.from(TX.pager).slice(0, Math.floor((s.t - s.pagerOpenAt) * 18)).join(''));
     ui.cyl.hidden = !s.cylHeld; if (s.cylHeld && ui.cylRounds !== s.gun.rounds) drawCylinder(ui, s.gun.rounds);
     ui.liftPov.hidden = !s.liftPanel || s.ended;
@@ -5003,6 +5044,12 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     return { phase: phase, dial: v ? v.dial : 1, door: DOOR[phase] ? DOOR[phase](v ? v.u : 0) : 0, outside: /open|done/.test(phase) ? 'hall' : 'lobby',
       light: phase === 'stall' ? 0.03 : (moving ? 0.72 : 0.85) * flick, knock: r && r.knockAt !== undefined ? s.t - r.knockAt : 9,
       on: r ? 4 : null, here: r ? null : 1, press: s.liftPress ? { n: s.liftPress.n, age: s.t - s.liftPress.at } : null };
+  }
+  // Chan's bag (I): what he carries, as words; the game goes on while it is open
+  function bag(ui, s) {
+    const B = TX.bag, g = s.gun, rows = [[B.gun, g.rounds + ' / ' + Tn.gun.rounds + ' ' + B.inCyl], [B.spare, g.spare + ' ' + B.rounds], [B.zippo, s.mode === 'zippo' && s.zippoLit ? B.lit : ''], [B.torch, s.flashOn ? B.on : B.off]];
+    const html = '<p class="bagt">' + B.title + '</p>' + rows.map(function (r) { return '<p><span>' + r[0] + '</span><b>' + r[1] + '</b></p>'; }).join('') + '<p class="bagn">' + B.note + '</p>';
+    if (ui.bag.innerHTML !== html) ui.bag.innerHTML = html;
   }
   // the cylinder seen from behind: brass where a round is left, an empty hole where one was fired
   function drawCylinder(ui, rounds) {
@@ -5100,7 +5147,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
   // ---------------------------------------------------------------- the one state
   const state = {
     started: false, ended: false, t: 0, playT: 0, scene: SceneLobby.id, sceneT: 0, data: {},
-    flags: { sawKham: false, deskSearched: false, exitSealed: false, door404Open: false, liftOpen: false, frontOpen: false }, seen: new Set(),
+    flags: { sawKham: false, deskSearched: false, exitSealed: false, door404Open: false, liftOpen: false, frontOpen: false, ammoLobby: false, ammoCrate: false }, bagUp: false, seen: new Set(),
     pos: { x: 120, y: 24 }, aim: { x: 0, y: 1 }, yaw: Math.PI / 2, yawTarget: Math.PI / 2, look: { x: 120, y: 30 }, rig: Rig.createWalker(Chars.chan.rig),
     mode: 'flash', flashOn: false, zippoLit: false, zippoNext: 0, pagerUp: false, pagerOpenAt: 0, cylHeld: false, moving: false,
     keys: new Set(), mouse: null, stick: null, uses: { E: 0, Tab: 0, move: 0, fire: 0 }, gun: Gun.create(), liftPanel: false, ride: null, closeup: null, closeupIdle: 0, subs: [], subStart: 0,
@@ -5148,6 +5195,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     busy: function () { return director.busy(); },
     rounds: function (n) { if (n !== undefined) state.gun.rounds = n; return state.gun.rounds; },
     takeBox: function () { Gun.takeBox(state, context(0)); },
+    pickUp: function (key, n, lines, empty) { Gun.pickUp(state, context(0), key, n, lines, empty); },
     panel: function (on) { state.liftPanel = !!on; },
     // the lift climbs (decision 31): the dial's close-up takes over until the fourth floor
     ride: function () { if (state.ride) return; state.ride = { r: LiftRide.create(), v: null }; audio.play('clunk'); UI.say(state, Act1Text.lift.go); },
@@ -5229,6 +5277,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     KeyQ: swapLight, KeyE: interact, KeyR: openCylinder, Space: fire, Escape: function () { leaveLift(); state.closeup = null; },
     Digit1: function () { floorButton(1); }, Digit2: function () { floorButton(2); }, Digit3: function () { floorButton(3); }, Digit4: function () { floorButton(4); },
     Tab: function () { state.pagerUp = !state.pagerUp; state.pagerOpenAt = state.t; state.uses.Tab++; audio.play('toggle'); },
+    KeyI: function () { state.bagUp = !state.bagUp; audio.play('lid'); },
     KeyZ: function () { state.yawTarget += Tn.cam.turn; }, KeyC: function () { state.yawTarget -= Tn.cam.turn; },
   };
   function pressKey(code) { if (!state.started || state.ended || state.keys.has(code)) return; state.keys.add(code); if (KEY_ACTIONS[code]) KEY_ACTIONS[code](); }
@@ -5280,7 +5329,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     if (play && state.mouse) Player.aimAt(state, screenToGround(state.mouse.x, state.mouse.y, Tn.gun.aimHeight));
     if (play) Player.move(state, dt, free, function () { audio.play(scene().stepSound(c)); });
     else { state.moving = false; state.running = false; }
-    closeupTick(dt);
+    closeupTick(dt); Gun.reload(state, dt, function (n) { audio.play(n); });
     Player.walkRig(state, dt); events(c, dt); c.flash = state.flash;
     const cd = scene().camDist; Player.camera(state, cam, dt, typeof cd === 'function' ? cd(state.pos) : cd);
     const m = scene().mix(c); if (state.ride && state.ride.v && /up|on/.test(state.ride.v.phase)) m.hum = 0.05;
