@@ -46,6 +46,13 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
 .card h1 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(28px, 8.5cqw, 100px); color: var(--paper); line-height: 1.1; text-shadow: 0 0 2.4cqw rgba(57, 255, 136, .25); }
 .card h2 { margin: 0; font-family: var(--f-display); font-weight: 400; font-size: clamp(24px, 6.5cqw, 80px); color: var(--blood-hi); text-shadow: 0 0 2cqw rgba(201, 42, 42, .5); }
 .card .eyebrow { margin: 0; font-family: var(--f-mono); font-size: clamp(13px, 2.5cqw, 30px); letter-spacing: .22em; color: var(--neon); }
+.intro { gap: 1.2cqw; overflow-y: auto; }
+.intro .ilines { display: grid; gap: .9cqw; max-width: 64ch; }
+.intro .ilines > * { margin: 0; opacity: 0; animation: lineIn .9s ease-out forwards; font-size: clamp(13px, 2cqw, 24px); color: var(--paper); line-height: 1.5; }
+.intro .ipager { justify-self: center; background: #2bd27a; color: #04140b; font-weight: 600; font-family: var(--f-mono); font-size: clamp(13px, 2.2cqw, 26px); padding: .8cqw 1.6cqw; border: .4cqw solid #2c3237; white-space: pre-line; box-shadow: 0 0 2.4cqw rgba(57, 255, 136, .35); }
+.intro .igoal { margin: .6cqw 0 0; opacity: 0; animation: lineIn .9s ease-out forwards; font-family: var(--f-mono); font-size: clamp(13px, 2cqw, 24px); color: var(--amber-hi); }
+.intro .go { opacity: 0; animation: lineIn .6s ease-out forwards; }
+@keyframes lineIn { from { opacity: 0; transform: translateY(.6cqw); } to { opacity: 1; transform: none; } }
 .card .note { margin: 0; font-size: clamp(11px, 1.6cqw, 17px); color: var(--ash-dim); max-width: 60ch; }
 .row { display: flex; gap: 1.2cqw; flex-wrap: wrap; justify-content: center; }
 .go { font-family: var(--f-mono); font-size: clamp(16px, 3cqw, 36px); letter-spacing: .1em; background: rgba(7, 8, 10, .6); color: var(--neon); border: 2px solid var(--neon); padding: .25em 1em; cursor: pointer; text-shadow: 0 0 8px var(--neon); }
@@ -103,6 +110,12 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
       <h1>นัดที่เจ็ด</h1>
       <div class="row"><button class="go" id="btnStart" type="button" disabled>กำลังสร้างฉาก...</button></div>
       <p class="note" id="gateNote">เปิดเสียง · คอมใช้คีย์บอร์ดกับเมาส์ มือถือหมุนจอแนวนอนแล้วใช้ปุ่มบนจอ · ขึ้นลิฟต์ไปห้อง 404 เดินเข้าไปให้ถึงนายพลคำ แล้วฝ่ากลับออกมาที่ประตู · ยิงแล้วศพล้มได้ชั่วคราว</p>
+    </div>
+    <div class="card intro" id="intro" hidden>
+      <p class="eyebrow" id="introStamp"></p>
+      <div class="ilines" id="introLines"></div>
+      <p class="igoal" id="introGoal"></p>
+      <div class="row"><button class="go" id="btnGo" type="button"></button></div>
     </div>
     <div class="card" id="endCard" hidden>
       <h2>404</h2>
@@ -2674,6 +2687,21 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
   global.Act1Text = {
     stamp: { street: '22:55 น. · หน้าโรงแรมศรีสุวรรณ', lobby: '22:57 น. · ล็อบบี้ชั้น 1', lift: '22:59 น. · ลิฟต์', hall: '23:00 น. · ชั้น 4', room: '23:10 น. · ห้อง 404', sealed: '23:15 น. · ห้อง 404' },
     pager: '404 - นายพลคำ\nจบงานก่อนเที่ยงคืน',
+    // before the game: how Chan came by the job and where he has to go (the owner, 2026-12-01). Lines come one by one;
+    // { pager } is the pager's screen. It says nothing of what he will find: the twist stays upstairs.
+    intro: {
+      stamp: 'ชายแดนลุ่มน้ำโขง · พฤศจิกายน 2532 · 22:40 น.',
+      lines: [
+        'ชาญเป็นมือปืนรับจ้าง ทำงานมาสิบกว่าปี รับใบสั่งแล้วไม่เคยถามว่าทำไม',
+        'คืนนี้ฝนตกหนัก เพจเจอร์ที่เอวดังขึ้นสองครั้ง ไม่มีชื่อคนจ้าง มีแค่ข้อความสั้นๆ',
+        { pager: '404 - นายพลคำ\nจบงานก่อนเที่ยงคืน' },
+        'นายพลคำ อดีตนายทหารใหญ่ ปลดเกษียณมาอยู่ชายแดน ลือกันว่าเล่นของ',
+        'เขาเช่าห้องสวีท 404 ชั้นบนสุดของโรงแรมศรีสุวรรณไว้เป็นของตัวเอง',
+        'ชาญมีปืนลูกโม่ .38 หกนัด ไฟฉายเก่าหนึ่งกระบอก กับไฟแช็ก Zippo',
+      ],
+      goal: 'ไปห้อง 404 ชั้น 4 โรงแรมศรีสุวรรณ · ให้จบก่อนเที่ยงคืน',
+      go: 'เดินเข้าโรงแรม',
+    },
     rounds: ['[ทองเหลือง 6 นัดเต็มโม่]', 'ชาญ: "หกนัด... สองนัดที่หัว หนึ่งนัดที่อก... ที่เหลือไว้เผื่อหมาเฝ้าบ้าน"'],
     zippo: ['[แสง Zippo กระทบตราหน่วยรบพิเศษจางๆ บนตัวถังไฟแช็ก]'],
     hint: { pager: 'ยกเพจเจอร์', look: 'ตรวจดู', walk: 'เดิน · Shift วิ่ง · เมาส์เล็ง', fire: 'ยิง', panel: 'เลือกชั้น · Esc หรือคลิกประตู = ออก' },
@@ -4875,7 +4903,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
 (function (global) {
   'use strict';
   const Tn = Tuning, TX = Act1Text;
-  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'closeUp', 'closeCanvas'];
+  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'intro', 'introStamp', 'introLines', 'introGoal', 'btnGo', 'closeUp', 'closeCanvas'];
   function find() { const ui = {}; IDS.forEach(function (id) { ui[id] = document.getElementById(id); }); return ui; }
   function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
 
@@ -4938,6 +4966,19 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
   }
   // a tap on a close-up puts it down (onClose)
   function bindCloseup(ui, onClose) { ui.closeUp.addEventListener('pointerdown', function (e) { e.preventDefault(); onClose(); }); }
+  // the card before the game: the lines come in one after another (CSS), the pager's message among them
+  function showIntro(ui) {
+    const T = TX.intro, gap = 1.6; let i = 0;
+    ui.introStamp.textContent = T.stamp; ui.introLines.textContent = '';
+    T.lines.forEach(function (l) {
+      const p = document.createElement('p');
+      if (typeof l === 'string') p.textContent = l; else { p.className = 'ipager'; p.textContent = l.pager; }
+      p.style.animationDelay = (0.4 + gap * i++) + 's'; ui.introLines.appendChild(p);
+    });
+    ui.introGoal.textContent = T.goal; ui.introGoal.style.animationDelay = (0.4 + gap * i) + 's';
+    ui.btnGo.textContent = T.go; ui.btnGo.style.animationDelay = (0.9 + gap * i) + 's';
+    ui.intro.hidden = false; ui.btnGo.focus();
+  }
   // a click or tap in the lift car: on a button (1..4) or on the open door ('door')
   function bindPov(ui, onHit) {
     ui.povCanvas.addEventListener('pointerdown', function (e) {
@@ -4945,7 +4986,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
       if (h) { e.preventDefault(); onHit(h); }
     });
   }
-  global.UI = { bindPov: bindPov, bindCloseup: bindCloseup, find: find, say: say, nearestSpot: nearestSpot, update: update, drawCylinder: drawCylinder };
+  global.UI = { showIntro: showIntro, bindPov: bindPov, bindCloseup: bindCloseup, find: find, say: say, nearestSpot: nearestSpot, update: update, drawCylinder: drawCylinder };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -5167,7 +5208,9 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     canvas.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) fire(); });
     UI.bindPov(ui, function (h) { if (h === 'door') leaveLift(); else floorButton(h); }); UI.bindCloseup(ui, function () { state.closeup = null; });
     window.addEventListener('resize', fit);
-    ui.btnStart.addEventListener('click', function () { audio.init(); audio.resume(); state.started = true; ui.gate.hidden = true; ui.stage.focus(); });
+    // the title, then the card that tells how Chan came by the job and where to go, then the street (the rain is heard already)
+    ui.btnStart.addEventListener('click', function () { audio.init(); audio.resume(); ui.gate.hidden = true; UI.showIntro(ui); });
+    ui.btnGo.addEventListener('click', function () { state.started = true; ui.intro.hidden = true; ui.stage.focus(); });
     ui.btnStay.addEventListener('click', function () { state.ended = false; ui.endCard.hidden = true; state.subs = []; ui.stage.focus(); });
     ui.btnRestart.addEventListener('click', function () { window.location.reload(); });
   }
@@ -5205,7 +5248,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     const frame = function (ts) { const dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts; tick(dt); requestAnimationFrame(frame); };
     requestAnimationFrame(frame);
     if (/[?&]debug/.test(location.search)) window.act1Debug = Act1Debug.create({ state: state, director: director, place: place, api: api, cam: cam, ground: G, pressKey: pressKey, releaseKey: releaseKey, spots: function () { return scene().spots(context(0)); } });
-    ui.btnStart.disabled = false; ui.btnStart.textContent = 'เดินเข้าโรงแรม';
+    ui.btnStart.disabled = false; ui.btnStart.textContent = 'เริ่ม';
   }
   const fonts = document.fonts ? document.fonts.load("15px 'Chonburi'") : Promise.resolve();
   Promise.race([fonts, new Promise(function (r) { setTimeout(r, 1500); })]).catch(function () {}).then(function () { setTimeout(start, 30); });
