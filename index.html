@@ -90,13 +90,23 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
 .tbar .tbtn { min-width: 40px; height: 36px; padding: 0 9px; font-size: 13px; border-radius: 8px; }
 .stage.is-touch .sub { left: 24%; right: 30%; bottom: 14px; }
 .stage.is-touch .hint { display: none; }
-.stage:fullscreen { aspect-ratio: auto; width: 100vw; height: 100vh; border: 0; }
+body.full { margin: 0; padding: 0; background: #000; overflow: hidden; }
+body.full .wrap { max-width: none; height: 100vh; height: 100dvh; justify-content: center; gap: 0; }
+body.full .wrap > :not(.stage) { display: none; }
+body.full .stage { width: min(100vw, calc(100dvh * 16 / 9)); border: 0; }
+.fsbtn { position: absolute; z-index: 4; top: 1cqw; right: 1cqw; font-family: var(--f-mono); font-size: clamp(11px, 1.4cqw, 16px); background: rgba(7, 8, 10, .55); color: var(--ash); border: 1px solid var(--ash-dim); padding: .2em .6em; cursor: pointer; opacity: .6; }
+.fsbtn:hover { opacity: 1; }
+.stage.is-touch .fsbtn { display: none; }
+.rotate { display: none; }
+@media (pointer: coarse) and (orientation: portrait) { .rotate { display: grid; position: fixed; inset: 0; z-index: 10; place-content: center; padding: 8vw; text-align: center; background: #050506; color: var(--paper); font-size: 18px; line-height: 1.6; } }
 @media (pointer: coarse) { .keys, .credit { display: none; } body { padding-block: 8px; } .stage { width: min(100%, calc((100svh - 16px) * 16 / 9)); } }
 </style>
 
+<div class="rotate" aria-hidden="true">หมุนโทรศัพท์เป็นแนวนอน<br>เพื่อเล่นเต็มจอ</div>
 <div class="wrap">
   <div class="stage" id="stage" tabindex="0" aria-label="เดโมฉากองก์ 1 โรงแรมศรีสุวรรณ">
     <canvas id="view"></canvas>
+    <button class="fsbtn" id="btnFull" type="button" aria-label="เต็มจอ">⛶ เต็มจอ</button>
     <div class="stamp" id="stamp"></div>
     <p class="sub" id="sub" aria-live="polite"></p>
     <div class="hint" id="hint"></div>
@@ -137,7 +147,7 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
     <li><kbd>E</kbd>ตรวจดู</li>
     <li><kbd>Tab</kbd>ยกเพจเจอร์</li>
     <li><kbd>Z</kbd><kbd>C</kbd>หมุนกล้อง</li>
-    <li><kbd>N</kbd>สลับชุดชาญ (ทดลอง)</li>
+    <li><kbd>⛶</kbd>ปุ่มเต็มจอ มุมขวาบน</li>
   </ul>
   <p class="credit">เรนเดอร์ด้วย <a href="https://github.com/loktar00/sprite-stack-engine">sprite-stack-engine</a> ของ loktar00 (MIT) · ตัวละครจาก <a href="https://polyfork.dev">Polyfork</a> · เสียงจาก Wikimedia Commons · ฝนและฟ้าร้อง: ezwa, User:Caesar (public domain), <a href="https://commons.wikimedia.org/wiki/File:Nosferatu_thunderclap_-_Richard_Humphries.wav">Richard Humphries (CC BY 4.0)</a> · เสียงปืน ศพ และบรรยากาศ: aradlaw, stilgar, gregoryweir (public domain), John Bartmann (CC0)</p>
 </div>
@@ -2655,6 +2665,7 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
     ],
     // the game plays through one of them only, the perspective one (the owner, 2026-12-01); the showroom keeps them all
     gameView: 3,
+    cutaway: false,                 // lower the walls between the camera and Chan (loktar's way); off: they stay up
     // Chan's looks from the owner's reference sheet: [baked key, the name shown]; the game wears the first, red (the owner, 2026-12-01)
     chanLooks: [['chan', 'ชาญ: เชิ้ตแดงลาย ผ้าขาวม้า'], ['chanA', 'ชาญ: ซาฟารีกากี นาฬิกาทอง']],
     closeup: { linger: 1.6 },      // seconds a close-up stays once its lines are read
@@ -4250,6 +4261,33 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
 
 </script>
 <script>
+// fullscreen.js: play filling the screen, sideways (the owner, 2026-12-01). The page itself goes fullscreen (a
+// fullscreen element is stretched by the browser, so the stage would not keep its 16:9), the stage sits in the middle
+// at 16:9 on black, and a phone is asked to stay landscape. Where the browser has no Fullscreen API (an iPhone), the
+// page still fills the window the same way.
+(function (global) {
+  'use strict';
+  const doc = document, root = doc.documentElement;
+  function on() { return doc.body.classList.contains('full'); }
+  function lockLandscape() { const o = global.screen && global.screen.orientation; if (o && o.lock) o.lock('landscape').catch(function () {}); }
+  function enter() {
+    doc.body.classList.add('full');
+    if (root.requestFullscreen && !doc.fullscreenElement) root.requestFullscreen({ navigationUI: 'hide' }).then(lockLandscape).catch(function () {});
+    global.dispatchEvent(new Event('resize'));
+  }
+  function leave() {
+    doc.body.classList.remove('full');
+    if (doc.fullscreenElement) doc.exitFullscreen().catch(function () {});
+    global.dispatchEvent(new Event('resize'));
+  }
+  function toggle() { if (on()) leave(); else enter(); }
+  // Esc (or the phone's back) leaves the browser's fullscreen: leave ours with it
+  doc.addEventListener('fullscreenchange', function () { if (!doc.fullscreenElement && on()) leave(); });
+  global.FullScreen = { enter: enter, leave: leave, toggle: toggle, on: on };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
 // touch.js: on-screen controls for phones and tablets.
 // Left: a stick (it rests bottom left and follows the thumb; a light push walks quietly, all the way runs). Right: drag anywhere to
 // aim, as the mouse does. The thumb buttons sit bottom right round a big fire button; the rarer ones are small, in a
@@ -4305,7 +4343,7 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
   }
   function fullscreen(bar, stage) {
     const fs = el('button', 'tbtn', bar); fs.type = 'button'; fs.textContent = '⛶'; fs.setAttribute('aria-label', 'เต็มจอ');
-    fs.addEventListener('click', function () { if (document.fullscreenElement) document.exitFullscreen().catch(function () {}); else if (stage.requestFullscreen) stage.requestFullscreen().catch(function () {}); });
+    fs.addEventListener('click', function () { FullScreen.toggle(); });
   }
 
   // api: { press(code), release(code), stick(v or null), aim(nx, ny) or aim(null) }
@@ -4366,6 +4404,7 @@ body { background: var(--void); color: var(--ash); font-family: var(--f-body); p
 
     // the walls between the camera and Chan sink to waist height (loktar's "lower the walls")
     function cutaway(art, v) {
+      if (!Tuning.cutaway) return;                          // the owner, 2026-12-01: walls and pillars stay their height
       const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw);
       art.tiles.forEach(function (it) {
         if (!it.tall) return;
@@ -4903,7 +4942,7 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
 (function (global) {
   'use strict';
   const Tn = Tuning, TX = Act1Text;
-  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'intro', 'introStamp', 'introLines', 'introGoal', 'btnGo', 'closeUp', 'closeCanvas'];
+  const IDS = ['view', 'stage', 'stamp', 'sub', 'hint', 'pager', 'lcd', 'cyl', 'veil', 'gate', 'endCard', 'gateNote', 'btnStart', 'btnStay', 'btnRestart', 'endEyebrow', 'endNote', 'liftPov', 'povCanvas', 'btnFull', 'intro', 'introStamp', 'introLines', 'introGoal', 'btnGo', 'closeUp', 'closeCanvas'];
   function find() { const ui = {}; IDS.forEach(function (id) { ui[id] = document.getElementById(id); }); return ui; }
   function setText(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
 
@@ -5209,7 +5248,9 @@ window.KhamStill = { w: 336, h: 140, src: 'data:image/png;base64,iVBORw0KGgoAAAA
     UI.bindPov(ui, function (h) { if (h === 'door') leaveLift(); else floorButton(h); }); UI.bindCloseup(ui, function () { state.closeup = null; });
     window.addEventListener('resize', fit);
     // the title, then the card that tells how Chan came by the job and where to go, then the street (the rain is heard already)
-    ui.btnStart.addEventListener('click', function () { audio.init(); audio.resume(); ui.gate.hidden = true; UI.showIntro(ui); });
+    // a phone goes fullscreen and sideways at the first tap (a browser allows it only on a tap)
+    ui.btnStart.addEventListener('click', function () { audio.init(); audio.resume(); ui.gate.hidden = true; UI.showIntro(ui); if (ui.stage.classList.contains('is-touch')) FullScreen.enter(); });
+    ui.btnFull.addEventListener('click', function () { FullScreen.toggle(); ui.stage.focus(); });
     ui.btnGo.addEventListener('click', function () { state.started = true; ui.intro.hidden = true; ui.stage.focus(); });
     ui.btnStay.addEventListener('click', function () { state.ended = false; ui.endCard.hidden = true; state.subs = []; ui.stage.focus(); });
     ui.btnRestart.addEventListener('click', function () { window.location.reload(); });

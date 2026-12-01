@@ -2539,6 +2539,7 @@
     ],
     // the game plays through one of them only, the perspective one (the owner, 2026-12-01); the showroom keeps them all
     gameView: 3,
+    cutaway: false,                 // lower the walls between the camera and Chan (loktar's way); off: they stay up
     // Chan's looks from the owner's reference sheet: [baked key, the name shown]; the game wears the first, red (the owner, 2026-12-01)
     chanLooks: [['chan', 'ชาญ: เชิ้ตแดงลาย ผ้าขาวม้า'], ['chanA', 'ชาญ: ซาฟารีกากี นาฬิกาทอง']],
     closeup: { linger: 1.6 },      // seconds a close-up stays once its lines are read
@@ -3212,6 +3213,7 @@
 
     // the walls between the camera and Chan sink to waist height (loktar's "lower the walls")
     function cutaway(art, v) {
+      if (!Tuning.cutaway) return;                          // the owner, 2026-12-01: walls and pillars stay their height
       const fx = Math.cos(v.yaw), fy = Math.sin(v.yaw);
       art.tiles.forEach(function (it) {
         if (!it.tall) return;
