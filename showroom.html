@@ -2558,7 +2558,7 @@
       fall: 1.6, down: 6, rise: 1.4, grace: 2.5,                                                // a plain round: sinks slowly, lies, gets up
       radius: 2.4, flow: 0.25, grid: 4, hit: 3.4, growl: { every: 3, spread: 5, hear: 140 } },
     gun: { rounds: 6, box: 4, load: 0.45, range: 130, cooldown: 0.45, flash: 0.09, aimHeight: 10 },   // load: seconds to thumb one round into the open cylinder   // aimHeight: the mouse aims at a body there (1 m up), not at the floor behind it
-    seal: { near: 10, endDelay: 6.5 },
+    seal: { near: 10, endDelay: 6.5, hold: 3 },      // hold: seconds the sealed door's close-up stays up even while Chan walks
     rigScale: 0.5,                  // the characters are built at 1 px = 5 cm, half a world unit
   });
 })(typeof window !== 'undefined' ? window : globalThis);
